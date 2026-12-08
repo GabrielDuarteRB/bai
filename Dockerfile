@@ -4,7 +4,7 @@ WORKDIR /app
 
 COPY composer.json composer.lock ./
 
-RUN composer install --no-dev --no-interaction
+RUN composer install --no-dev --no-interaction --no-scripts
 
 COPY . .
 

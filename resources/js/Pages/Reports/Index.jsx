@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Head, usePage, useForm } from "@inertiajs/react";
 import "react-datepicker/dist/react-datepicker.css";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
-import CalendarSection from "@/Components/Operations/CalendarSection";
+import CalendarSection from "@/Components/Operations/calendarSection";
 import useDateUtils from "@/hooks/useDateUtils";
 
 export default function Index(props) {
