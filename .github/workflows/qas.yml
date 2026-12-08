@@ -8,9 +8,39 @@ jobs:
   ci:
     uses: ./.github/workflows/ci-docker.yml
 
+  qualidade:
+    uses: ./.github/workflows/qualidade.yml
+    secrets: inherit
+
   publicar:
-    needs: ci
+    needs: [ci, qualidade]
     uses: ./.github/workflows/docker-publicar.yml
     with:
       environment: qas
     secrets: inherit
+
+  deploy:
+    name: Deploy homologação
+    needs: publicar
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: qas
+    secrets: inherit
+
+  dast:
+    name: DAST (OWASP ZAP)
+    needs: deploy
+    runs-on: ubuntu-latest
+
+    environment: qas
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: ${{ vars.APP_URL }}
+          allow_issue_writing: false
+          fail_action: true

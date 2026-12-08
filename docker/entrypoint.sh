@@ -2,6 +2,11 @@
 
 set -e
 
+if [ "${DB_CONNECTION:-}" = "sqlite" ] && [ -n "$DB_DATABASE" ]; then
+  mkdir -p "$(dirname "$DB_DATABASE")"
+  touch "$DB_DATABASE"
+fi
+
 [ -n "$APP_KEY" ] || export APP_KEY=$(php artisan key:generate --show)
 
 php artisan config:cache

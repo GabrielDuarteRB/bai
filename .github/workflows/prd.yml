@@ -8,8 +8,12 @@ jobs:
   ci:
     uses: ./.github/workflows/ci-docker.yml
 
+  qualidade:
+    uses: ./.github/workflows/qualidade.yml
+    secrets: inherit
+
   publicar:
-    needs: ci
+    needs: [ci, qualidade]
     uses: ./.github/workflows/docker-publicar.yml
     with:
       environment: prd
