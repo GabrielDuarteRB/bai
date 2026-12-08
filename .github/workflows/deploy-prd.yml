@@ -1,0 +1,13 @@
+name: Deploy PRD
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy produção
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prd
+    secrets: inherit
