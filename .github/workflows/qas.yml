@@ -1,0 +1,16 @@
+name: QAS
+
+on:
+  push:
+    branches: ["release/**"]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci-docker.yml
+
+  publicar:
+    needs: ci
+    uses: ./.github/workflows/docker-publicar.yml
+    with:
+      environment: qas
+    secrets: inherit

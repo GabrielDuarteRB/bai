@@ -1,0 +1,16 @@
+name: PRD
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci-docker.yml
+
+  publicar:
+    needs: ci
+    uses: ./.github/workflows/docker-publicar.yml
+    with:
+      environment: prd
+    secrets: inherit
