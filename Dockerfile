@@ -1,4 +1,10 @@
-FROM composer:2 AS vendor
+FROM php:8.2-cli AS vendor
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+RUN apt-get update && apt-get install -y --no-install-recommends unzip libzip-dev \
+    && docker-php-ext-install zip bcmath \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
