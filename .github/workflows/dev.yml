@@ -1,0 +1,16 @@
+name: DEV
+
+on:
+  push:
+    branches: [develop]
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci-docker.yml
+
+  publicar:
+    needs: ci
+    uses: ./.github/workflows/docker-publicar.yml
+    with:
+      environment: dev
+    secrets: inherit
