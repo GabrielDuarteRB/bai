@@ -8,6 +8,6 @@ Parte 1: Git, Docker e CI/CD (1,5 pontos)
 Parte 2: Kubernetes, Terraform e Ansible (1,5 pontos)
 
 - [x] Kubernetes (minikube/kind/k3d): Deployment com probes e 2 ou mais réplicas, Service, Ingress, ConfigMap/Secret, banco como StatefulSet, HPA, ResourceQuota e LimitRange. Mostrar rolling update, rollback e o HPA escalando.
-- [] Terraform com o Floci ou localstack, organizado em módulos (compute, network, database). O state fica fora do Git.
+- [x] Terraform com o Floci ou localstack, organizado em módulos (compute, network, database). O state fica fora do Git.
 - [] Ansible implantando o sistema na máquina criada pelo Terraform, com inventário gerado dos outputs, segredos no Vault e playbook idempotente.
 - Extras: +0,5 se fizer o Kubernetes em cloud e +0,5 se fizer o Terraform em cloud com o sistema acessível.
