@@ -17,3 +17,7 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+/ansible/.vault_pass
+/ansible/inventory/hosts.yml
+/ansible/.artifacts

@@ -3,9 +3,10 @@ module "network" {
 }
 
 module "compute" {
-  source    = "./modules/compute"
-  subnet_id = module.network.subnet_id
-  sg_id     = module.network.sg_id
+  source     = "./modules/compute"
+  subnet_id  = module.network.subnet_id
+  sg_id      = module.network.sg_id
+  public_key = var.public_key
 }
 
 module "database" {
