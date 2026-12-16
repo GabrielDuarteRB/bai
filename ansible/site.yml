@@ -1,0 +1,75 @@
+- name: Implantar o sistema na instancia criada pelo Terraform
+  hosts: all
+  gather_facts: false
+  vars:
+    app_image: gabrielduarter/bai:prd
+  tasks:
+    - name: Instalar Python (necessario para o Ansible)
+      ansible.builtin.raw: apt-get update && apt-get install -y python3
+      register: python
+      changed_when: python.stdout != ""
+
+    - name: Instalar Docker
+      ansible.builtin.apt:
+        name: [docker.io, python3-requests]
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Configurar Docker
+      ansible.builtin.copy:
+        content: '{"storage-driver": "vfs"}'
+        dest: /etc/docker/daemon.json
+        mode: "0644"
+
+    - name: Verificar se o Docker esta rodando
+      ansible.builtin.command: docker info
+      register: docker_up
+      changed_when: false
+      failed_when: false
+
+    - name: Iniciar Docker
+      ansible.builtin.shell: nohup dockerd >/var/log/dockerd.log 2>&1 &
+      when: docker_up.rc != 0
+
+    - name: Aguardar o Docker
+      ansible.builtin.wait_for:
+        path: /var/run/docker.sock
+
+    - name: Rodar container
+      community.docker.docker_container:
+        name: bai
+        image: "{{ app_image }}"
+        pull: always
+        state: started
+        restart_policy: unless-stopped
+        published_ports: ["80:8080"]
+        timeout: 600
+        env:
+          APP_ENV: production
+          APP_DEBUG: "false"
+          APP_URL: http://localhost:30000
+          APP_KEY: "{{ vault_app_key }}"
+          DB_CONNECTION: mysql
+          DB_HOST: "{{ db_host }}"
+          DB_PORT: "{{ db_port | string }}"
+          DB_DATABASE: "{{ db_name }}"
+          DB_USERNAME: "{{ db_user }}"
+          DB_PASSWORD: "{{ vault_db_password }}"
+      no_log: true
+
+    - name: Executar migrations
+      ansible.builtin.command: docker exec bai php artisan migrate --force
+      register: migrate
+      retries: 5
+      delay: 3
+      until: migrate.rc == 0
+      changed_when: "'Nothing to migrate' not in migrate.stdout"
+
+    - name: Validar aplicacao
+      ansible.builtin.uri:
+        url: http://localhost/login
+        status_code: [200, 302]
+      register: health
+      retries: 10
+      delay: 3
+      until: health.status in [200, 302]
