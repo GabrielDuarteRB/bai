@@ -5,3 +5,7 @@ variable "subnet_id" {
 variable "sg_id" {
   type = string
 }
+
+variable "public_key" {
+  type = string
+}
